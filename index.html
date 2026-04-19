@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ocean English Quiz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ocean-bg">
+    <div class="bubble" style="--size:2.4rem; --x:10%; --delay:0s;   --duration:8s;"></div>
+    <div class="bubble" style="--size:1.6rem; --x:25%; --delay:2s;   --duration:6s;"></div>
+    <div class="bubble" style="--size:3rem;   --x:45%; --delay:1s;   --duration:9s;"></div>
+    <div class="bubble" style="--size:1.2rem; --x:65%; --delay:4s;   --duration:7s;"></div>
+    <div class="bubble" style="--size:2rem;   --x:80%; --delay:3s;   --duration:8s;"></div>
+    <div class="bubble" style="--size:1rem;   --x:90%; --delay:0.5s; --duration:5s;"></div>
+  </div>
+
+  <!-- 魚・クラゲのアニメーションレイヤー -->
+  <div id="anim-layer" class="anim-layer"></div>
+
+  <div class="container">
+
+    <!-- スタート画面 -->
+    <div id="screen-start" class="screen active">
+      <div class="card start-card">
+        <div class="fish-icon">🐠</div>
+        <h1>Ocean English Quiz</h1>
+        <p class="subtitle">中学生向け英単語クイズ</p>
+        <p class="desc">全5問・4択形式<br>英単語の意味を日本語で選ぼう！</p>
+        <button id="btn-start" class="btn btn-primary">スタート ▶</button>
+      </div>
+    </div>
+
+    <!-- クイズ画面 -->
+    <div id="screen-quiz" class="screen">
+      <div class="card quiz-card">
+        <div class="progress-bar-wrap">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <p id="question-num" class="question-num"></p>
+        <p id="question-text" class="question-text"></p>
+        <button id="btn-sound" class="sound-btn">🔊 発音を聞く</button>
+        <div id="choices" class="choices"></div>
+        <div id="feedback" class="feedback hidden"></div>
+        <button id="btn-next" class="btn btn-primary hidden">次の問題 →</button>
+      </div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="screen-result" class="screen">
+      <div class="card result-card">
+        <div id="result-icon" class="result-icon"></div>
+        <h2 id="result-title" class="result-title"></h2>
+        <p id="result-score" class="result-score"></p>
+        <p id="result-msg" class="result-msg"></p>
+        <button id="btn-retry" class="btn btn-primary">もう一度挑戦 🔄</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="wave-container">
+    <svg class="wave wave1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,60 C240,100 480,20 720,60 C960,100 1200,20 1440,60 L1440,120 L0,120 Z"/>
+    </svg>
+    <svg class="wave wave2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,80 C360,30 720,110 1080,60 C1260,35 1380,70 1440,80 L1440,120 L0,120 Z"/>
+    </svg>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

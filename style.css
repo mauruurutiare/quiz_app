@@ -1,0 +1,405 @@
+/* ─── リセット & ベース ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --deep:    #0a2a4a;
+  --mid:     #0e4d7a;
+  --bright:  #1a8fb8;
+  --light:   #6dd5f0;
+  --foam:    #e0f7ff;
+  --white:   #ffffff;
+  --correct: #2ec27e;
+  --wrong:   #e05c5c;
+  --gold:    #f4c542;
+  --shadow:  0 8px 32px rgba(10,42,74,0.35);
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif;
+  background: linear-gradient(170deg, var(--deep) 0%, var(--mid) 50%, var(--bright) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ─── 泡アニメーション ─── */
+.ocean-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.bubble {
+  position: absolute;
+  bottom: -60px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: rgba(109,213,240,0.18);
+  border: 1.5px solid rgba(109,213,240,0.35);
+  animation: rise var(--duration) var(--delay) infinite ease-in;
+}
+@keyframes rise {
+  0%   { transform: translateY(0) scale(1);   opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-105vh) scale(1.3); opacity: 0; }
+}
+
+/* ─── 波 ─── */
+.wave-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 120px;
+  pointer-events: none;
+  z-index: 0;
+}
+.wave { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
+.wave1 { fill: rgba(109,213,240,0.18); animation: wave-move 7s  linear infinite; }
+.wave2 { fill: rgba(10,42,74,0.28);    animation: wave-move 10s linear infinite reverse; }
+@keyframes wave-move {
+  0%   { transform: translateX(0); }
+  50%  { transform: translateX(-40px); }
+  100% { transform: translateX(0); }
+}
+
+/* ─── レイアウト ─── */
+.container {
+  position: relative;
+  z-index: 2;        /* アニメーションレイヤー(1)より前面 */
+  width: 100%;
+  max-width: 560px;
+  padding: 1rem;
+}
+
+/* ─── アニメーションレイヤー（魚・クラゲ：カード背面） ─── */
+.anim-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+/* ─── おめでとうテキストレイヤー（カード前面） ─── */
+.congrat-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+
+/* ─── 魚（正解時・放射状バースト） ─── */
+.anim-fish {
+  position: absolute;
+  left: 50%;
+  top: 68%;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: fish-burst var(--fdur, 2s) cubic-bezier(0.15, 0.8, 0.35, 1) forwards;
+}
+@keyframes fish-burst {
+  0%   { transform: translate(-50%, -50%) scale(0);   opacity: 0; }
+  12%  { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+  100% {
+    transform: translate(
+      calc(-50% + var(--fdx, 200px)),
+      calc(-50% + var(--fdy, -200px))
+    ) scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* ─── おめでとう：クラゲ乗りライダー ─── */
+.congrat-rider {
+  position: fixed;
+  bottom: -90px;
+  transform: translateX(-50%);
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 12;
+  text-shadow:
+    0 0 16px rgba(200,240,255,1),
+    0 0 32px rgba(150,220,255,0.9),
+    0 0 64px rgba(100,195,255,0.6);
+  animation: char-ride-up var(--ride-dur, 7s) var(--ride-delay, 0s) ease-in-out forwards;
+}
+@keyframes char-ride-up {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(0); }
+  8%   { opacity: 1; }
+  72%  { opacity: 1; transform: translateX(-50%) translateY(-74vh); }
+  88%  { opacity: 0.3; transform: translateX(-50%) translateY(-79vh); }
+  100% { opacity: 0;   transform: translateX(-50%) translateY(-83vh); }
+}
+
+/* ─── おめでとう：最終集合テキスト（リトライまで残る） ─── */
+.congrat-final {
+  position: fixed;
+  top: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.04em;
+  pointer-events: none;
+  z-index: 12;
+  white-space: nowrap;
+}
+.congrat-settled-char {
+  display: inline-block;
+  font-size: 3.2rem;
+  font-weight: 900;
+  color: #ffffff;
+  opacity: 0;
+  text-shadow:
+    0 0 18px rgba(200,240,255,1),
+    0 0 36px rgba(150,220,255,0.88),
+    0 0 72px rgba(100,195,255,0.55);
+  animation: char-settle-in 0.65s ease-out forwards;
+}
+@keyframes char-settle-in {
+  0%   { opacity: 0; transform: translateY(20px) scale(0.3); }
+  52%  { opacity: 1; transform: translateY(-6px) scale(1.18); }
+  78%  { transform: translateY(2px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ─── クラゲ ─── */
+.anim-jellyfish {
+  position: absolute;
+  bottom: -220px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation-name: jelly-rise;
+  animation-duration: var(--jdur, 12s);
+  animation-delay: var(--jdelay, 0s);
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+}
+.anim-jellyfish svg {
+  animation: jelly-pulse 2.4s ease-in-out infinite alternate;
+  filter:
+    drop-shadow(0 0 10px rgba(200,240,255,0.85))
+    drop-shadow(0 0 24px rgba(150,210,255,0.55))
+    drop-shadow(0 0 48px rgba(100,190,255,0.3));
+}
+@keyframes jelly-rise {
+  0%   { transform: translateY(0)       translateX(0px);   opacity: 0; }
+  8%   {                                                    opacity: 1; }
+  30%  { transform: translateY(-30vh)   translateX(14px);  }
+  55%  { transform: translateY(-57vh)   translateX(-9px);  }
+  80%  { transform: translateY(-82vh)   translateX(11px);  opacity: 0.9; }
+  100% { transform: translateY(-110vh)  translateX(0px);   opacity: 0; }
+}
+@keyframes jelly-pulse {
+  from { transform: scaleY(1)    scaleX(1); }
+  to   { transform: scaleY(0.87) scaleX(1.07); }
+}
+
+/* ─── 画面切り替え ─── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ─── カード共通 ─── */
+.card {
+  background: rgba(255,255,255,0.10);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255,255,255,0.22);
+  border-radius: 24px;
+  padding: 2.4rem 2rem;
+  box-shadow: var(--shadow);
+  color: var(--white);
+  text-align: center;
+  animation: card-in 0.45s cubic-bezier(.22,1,.36,1);
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(28px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+/* ─── スタート画面 ─── */
+.fish-icon { font-size: 3.5rem; margin-bottom: 0.4rem; }
+.start-card h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+.subtitle {
+  font-size: 0.95rem;
+  color: var(--light);
+  margin: 0.3rem 0 1.2rem;
+  letter-spacing: 0.08em;
+}
+.desc {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--foam);
+  margin-bottom: 1.8rem;
+}
+
+/* ─── プログレスバー ─── */
+.progress-bar-wrap {
+  width: 100%;
+  height: 7px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 1.4rem;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--light), var(--gold));
+  border-radius: 999px;
+  transition: width 0.5s ease;
+  width: 0%;
+}
+
+/* ─── 問題番号・問題文 ─── */
+.question-num {
+  font-size: 0.82rem;
+  color: var(--light);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.question-text {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.8rem;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  word-break: break-word;
+}
+
+/* ─── 発音ボタン ─── */
+.sound-btn {
+  background: rgba(255,255,255,0.10);
+  border: 1.5px solid rgba(255,255,255,0.28);
+  border-radius: 999px;
+  color: var(--foam);
+  font-size: 0.88rem;
+  padding: 0.42rem 1.2rem;
+  cursor: pointer;
+  margin-bottom: 1.4rem;
+  transition: background 0.18s, transform 0.15s, border-color 0.18s;
+  letter-spacing: 0.04em;
+}
+.sound-btn:hover {
+  background: rgba(109,213,240,0.24);
+  border-color: var(--light);
+  transform: scale(1.04);
+}
+.sound-btn:active { transform: scale(0.97); }
+
+/* ─── 選択肢 ─── */
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.2rem;
+}
+.choice-btn {
+  background: rgba(255,255,255,0.12);
+  border: 1.5px solid rgba(255,255,255,0.25);
+  border-radius: 14px;
+  padding: 0.85rem 0.5rem;
+  color: var(--white);
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.15s, border-color 0.18s;
+  letter-spacing: 0.02em;
+}
+.choice-btn:hover:not(:disabled) {
+  background: rgba(109,213,240,0.28);
+  border-color: var(--light);
+  transform: translateY(-2px);
+}
+.choice-btn:disabled { cursor: default; }
+.choice-btn.correct {
+  background: rgba(46,194,126,0.35);
+  border-color: var(--correct);
+  box-shadow: 0 0 16px rgba(46,194,126,0.4);
+}
+.choice-btn.wrong {
+  background: rgba(224,92,92,0.35);
+  border-color: var(--wrong);
+}
+
+/* ─── フィードバック ─── */
+.feedback {
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.feedback.hidden { display: none; }
+.feedback.correct-fb {
+  background: rgba(46,194,126,0.22);
+  border: 1px solid var(--correct);
+  color: #a8ffd4;
+}
+.feedback.wrong-fb {
+  background: rgba(224,92,92,0.22);
+  border: 1px solid var(--wrong);
+  color: #ffc4c4;
+}
+
+/* ─── ボタン共通 ─── */
+.btn {
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 2.4rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  letter-spacing: 0.05em;
+}
+.btn:hover  { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+.btn:active { transform: translateY(0); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--light) 0%, var(--bright) 100%);
+  color: var(--deep);
+}
+.hidden { display: none !important; }
+
+/* ─── 結果画面 ─── */
+.result-icon  { font-size: 4rem; margin-bottom: 0.5rem; }
+.result-title { font-size: 1.7rem; font-weight: 800; margin-bottom: 0.5rem; }
+.result-score {
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 2px 14px rgba(244,197,66,0.5);
+  margin: 0.3rem 0 0.6rem;
+}
+.result-msg {
+  font-size: 1rem;
+  color: var(--foam);
+  margin-bottom: 1.8rem;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+/* ─── レスポンシブ ─── */
+@media (max-width: 420px) {
+  .card { padding: 1.8rem 1.2rem; }
+  .question-text { font-size: 1.6rem; }
+  .choices { grid-template-columns: 1fr; }
+  .choice-btn { font-size: 1rem; }
+}
